@@ -9784,3 +9784,116 @@ def print_ir_on_failure : Flag<["--"], "print-ir-on-failure">,
 def emit_verification_model : Joined<["--"], "emit-verification-model=">,
     Visibility<[MC1Option]>,
     HelpText<"Emit an MLIR file to the specified path that can be used to verify the output of the simulation">;
+
+defm data_recomputation : BoolOptionWithoutMarshalling<"f", "data-recomputation",
+    PosFlag<SetTrue, [], [], "Enable">,
+    NegFlag<SetFalse, [], [], "Disable">,
+    BothFlags<[], [MarcoOption, MC1Option], " the DataRecomputation MLIR pass (drcompiler)">>,
+    Group<MarcoCodegen_Group>;
+
+defm dr_cost_model : BoolOptionWithoutMarshalling<"", "dr-cost-model",
+    PosFlag<SetTrue, [], [], "Gate">,
+    NegFlag<SetFalse, [], [], "Don't gate">,
+    BothFlags<[], [MarcoOption, MC1Option], " DataRecomputation rewrites on the cache-aware cost model">>,
+    Group<MarcoCodegen_Group>;
+
+def dr_cpu_cost_model_file : Joined<["--"], "dr-cpu-cost-model-file=">,
+    Visibility<[MarcoOption, MC1Option]>,
+    Group<MarcoCodegen_Group>,
+    HelpText<"Path to a JSON file with per-op cycle costs for the DataRecomputation pass">;
+
+defm dr_summary : BoolOptionWithoutMarshalling<"", "dr-summary",
+    PosFlag<SetTrue, [], [], "Print">,
+    NegFlag<SetFalse, [], [], "Don't print">,
+    BothFlags<[], [MarcoOption, MC1Option], " a compact DataRecomputation decision summary (DRSUM:) on stderr">>,
+    Group<MarcoCodegen_Group>;
+
+defm dr_debug : BoolOptionWithoutMarshalling<"", "dr-debug",
+    PosFlag<SetTrue, [], [], "Enable">,
+    NegFlag<SetFalse, [], [], "Disable">,
+    BothFlags<[], [MarcoOption, MC1Option], " verbose DataRecomputation (DRCOMP:) trace output to dbgs()">>,
+    Group<MarcoCodegen_Group>;
+
+defm dr_partial_remat : BoolOptionWithoutMarshalling<"", "dr-partial-remat",
+    PosFlag<SetTrue, [], [], "Allow">,
+    NegFlag<SetFalse, [], [], "Disallow">,
+    BothFlags<[], [MarcoOption, MC1Option], " partial rematerialization (cost-gated cloning of non-chainable leaf loads)">>,
+    Group<MarcoCodegen_Group>;
+
+defm dr_buffer_elim : BoolOptionWithoutMarshalling<"", "dr-buffer-elim",
+    PosFlag<SetTrue, [], [], "Run">,
+    NegFlag<SetFalse, [], [], "Skip">,
+    BothFlags<[], [MarcoOption, MC1Option], " whole-buffer elimination feasibility analysis">>,
+    Group<MarcoCodegen_Group>;
+
+defm dr_erase_eliminated_buffers : BoolOptionWithoutMarshalling<"", "dr-erase-eliminated-buffers",
+    PosFlag<SetTrue, [], [], "Erase">,
+    NegFlag<SetFalse, [], [], "Don't erase">,
+    BothFlags<[], [MarcoOption, MC1Option], " alloc/store/dealloc chains for buffers found eliminable by dr-buffer-elim">>,
+    Group<MarcoCodegen_Group>;
+
+defm dr_footprint_analysis : BoolOptionWithoutMarshalling<"", "dr-footprint-analysis",
+    PosFlag<SetTrue, [], [], "Enable">,
+    NegFlag<SetFalse, [], [], "Disable">,
+    BothFlags<[], [MarcoOption, MC1Option], " intervening memory footprint analysis for cache eviction estimation">>,
+    Group<MarcoCodegen_Group>;
+
+def dr_partial_max_leaves : Joined<["--"], "dr-partial-max-leaves=">,
+    Visibility<[MarcoOption, MC1Option]>,
+    Group<MarcoCodegen_Group>,
+    HelpText<"Max non-chainable leaf loads permitted per partial rematerialization (default 4)">;
+
+def dr_l1_size : Joined<["--"], "dr-l1-size=">,
+    Visibility<[MarcoOption, MC1Option]>,
+    Group<MarcoCodegen_Group>,
+    HelpText<"L1 data cache size in bytes (default 32768)">;
+
+def dr_l2_size : Joined<["--"], "dr-l2-size=">,
+    Visibility<[MarcoOption, MC1Option]>,
+    Group<MarcoCodegen_Group>,
+    HelpText<"L2 cache size in bytes (default 262144)">;
+
+def dr_l3_size : Joined<["--"], "dr-l3-size=">,
+    Visibility<[MarcoOption, MC1Option]>,
+    Group<MarcoCodegen_Group>,
+    HelpText<"L3 cache size in bytes (0 = unmodeled)">;
+
+def dr_l1_latency : Joined<["--"], "dr-l1-latency=">,
+    Visibility<[MarcoOption, MC1Option]>,
+    Group<MarcoCodegen_Group>,
+    HelpText<"L1 cache hit latency in cycles (default 4)">;
+
+def dr_l2_latency : Joined<["--"], "dr-l2-latency=">,
+    Visibility<[MarcoOption, MC1Option]>,
+    Group<MarcoCodegen_Group>,
+    HelpText<"L2 cache hit latency in cycles (default 12)">;
+
+def dr_l3_latency : Joined<["--"], "dr-l3-latency=">,
+    Visibility<[MarcoOption, MC1Option]>,
+    Group<MarcoCodegen_Group>,
+    HelpText<"L3 cache hit latency in cycles (default 40)">;
+
+def dr_mem_latency : Joined<["--"], "dr-mem-latency=">,
+    Visibility<[MarcoOption, MC1Option]>,
+    Group<MarcoCodegen_Group>,
+    HelpText<"DRAM access latency in cycles (default 200)">;
+
+def dr_cache_line_size : Joined<["--"], "dr-cache-line-size=">,
+    Visibility<[MarcoOption, MC1Option]>,
+    Group<MarcoCodegen_Group>,
+    HelpText<"Cache line size in bytes (default 64)">;
+
+def dr_reg_budget : Joined<["--"], "dr-reg-budget=">,
+    Visibility<[MarcoOption, MC1Option]>,
+    Group<MarcoCodegen_Group>,
+    HelpText<"Architectural register budget (GP+vec) for spill penalty (default 32)">;
+
+def dr_spill_cycles : Joined<["--"], "dr-spill-cycles=">,
+    Visibility<[MarcoOption, MC1Option]>,
+    Group<MarcoCodegen_Group>,
+    HelpText<"Cycles per spilled value when remat tree exceeds reg budget (default 4)">;
+
+def dr_icache_soft_budget : Joined<["--"], "dr-icache-soft-budget=">,
+    Visibility<[MarcoOption, MC1Option]>,
+    Group<MarcoCodegen_Group>,
+    HelpText<"Per-buffer soft budget on cloned op count (default 128)">;
